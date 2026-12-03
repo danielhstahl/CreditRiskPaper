@@ -1,0 +1,87 @@
+name: verify
+
+# Runs on every push and pull request: structural checks on the LaTeX, the unit
+# test suite with coverage, the wall-clock benchmark, and a full PDF build.
+# The same three steps are available locally through scripts/run_ci.sh, which is
+# what an act-mcp runner (see mact.log) executes after each commit.
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  structure:
+    name: LaTeX structure (no TeX needed)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check references, environments, inputs
+        run: python3 scripts/check_latex.py --root main.tex --extra Appendix.tex
+
+  tests:
+    name: Unit tests with coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -r requirements-dev.txt
+      - name: pytest with coverage
+        run: |
+          python3 -m pytest tests -q \
+            --cov=scripts --cov-report=term-missing --cov-report=xml \
+            --cov-fail-under=80
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage.xml
+
+  benchmark:
+    name: Benchmark (COS vs FFT wall clock)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -r requirements-dev.txt
+      - name: Run benchmark
+        run: python3 scripts/benchmark.py --quick --n 10000,1000000 --out bench
+      - name: Upload benchmark
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench
+          path: bench/bench.txt
+
+  pdf:
+    name: Build main.pdf
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile LaTeX document
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+      - name: Upload PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: main.pdf
+          path: main.pdf

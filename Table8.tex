@@ -1,0 +1,19 @@
+\begin{minipage}{\textwidth}
+\begin{center}
+\begin{framed}
+{\scriptsize
+\setlength{\tabcolsep}{4pt}
+\setlength{\arrayrulewidth}{0.4pt}
+\begin{tabular}{lccccccccc}
+ & \(m\) & 8 & 16 & 32 & 64 & 128 & 256 & 512 & 1024 \\
+\hline
+\(p=.03\), \(b=b^{*}\) & -7.56 & -10.51 & -17.82 & -27.11 & -26.31 & -26.31 & -26.31 & -26.31 \\
+\(p=.03\), \(b=x_{\max}\) & -3.12 & -2.23 & -4.03 & -5.95 & -10.44 & -16.74 & -24.91 & -27.93 \\
+\(p=.0005\), \(b=b^{*}\) & -5.45 & -8.72 & -8.29 & -8.47 & -9.33 & -10.06 & -10.94 & -22.28 \\
+\(p=.0005\), \(b=x_{\max}\) & 3.82 & 3.10 & 2.37 & 1.58 & 0.68 & -0.58 & -2.66 & -1.47 \\
+\end{tabular}
+}
+\captionof{table}{Log relative error (natural log) of \(M_1\) from COS as a function of the inversion range, where \(b^{*}=\mathbb{E}[X]+10\sqrt{V[X]}\). The published truncation \(x_{\max}\) (sum of all exposures, \(10^8\) here) sits \(117\sigma\) above the mean for \(p=.03\), so almost every mesh node is wasted and the inversion is \emph{worse} at equal cost; the moment errors even exceed one (positive log error) for the low-PD portfolio.} \label{table8}
+\end{framed}
+\end{center}
+\end{minipage}
