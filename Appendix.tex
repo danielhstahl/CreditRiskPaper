@@ -50,7 +50,7 @@ the variance of \(Y_t\) is the double integral
 \[ V[Y_t] = 2\int_0 ^t \int_0 ^u e^{-\alpha(u-s)}V[Z_s]\,ds\,du , \]
 and carrying out the integration,
 \begin{equation}\label{eq:varY}
-\resizebox{0.97\textwidth}{!}{$\displaystyle V[Y_t] = \frac{\sigma^2}{\alpha^3}\Big[\big(2\alpha t(1-Z_0) + 2\big)e^{-\alpha t} + \alpha t + Z_0 - \tfrac{5}{2} + \big(\tfrac{1}{2}-Z_0\big)e^{-2\alpha t}\Big]$.}
+V[Y_t] = \frac{\sigma^2}{\alpha^3}\left[\left(2\alpha t(1-Z_0) + 2\right)e^{-\alpha t} + \alpha t + Z_0 - \tfrac{5}{2} + \left(\tfrac{1}{2}-Z_0\right)e^{-2\alpha t}\right].
 \end{equation}
 % review note: equation (29) of the published appendix, due to Dufresne (2001),
 % is algebraically equivalent to \eqref{eq:varY}; it is printed in a form in
@@ -172,7 +172,7 @@ V[X_T^j] = \mathbb{E}\left[V[X_T^j|\mathcal{F}_T]\right] + V\left[\mathbb{E}[X_T
 \end{equation}
 Both cases are collected in
 \begin{equation}\label{eq:covjkall}
-\resizebox{0.97\textwidth}{!}{$\displaystyle \mathrm{Cov}(X_T^j; X_T^k) = p_jp_k\mu_{l_j}\mu_{l_k}\sigma_Y^2 - \delta_{jk}\,\mu_Y p_j\phi''_{l_j}(0)$,}
+\mathrm{Cov}(X_T^j; X_T^k) = p_jp_k\mu_{l_j}\mu_{l_k}\sigma_Y^2 - \delta_{jk}\,\mu_Y p_j\phi''_{l_j}(0) ,
 \end{equation}
 which now does reproduce the portfolio variance, as it must: summing over
 \(j\) and \(k\) gives \(V[X_T]\) as in \eqref{eq:varX2}.  A risk contribution

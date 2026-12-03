@@ -12,6 +12,11 @@ PDF in the releases
 `main.tex` inputs `Appendix.tex` and the generated `Table*.tex` files, so the
 appendix is now part of the build instead of a bolted-on PDF.
 
+`Fig1.pdf`/`Fig2.pdf` are the two density charts in vector form (recovered from
+the published build in the git history), so `pdflatex` finds them directly and
+no `epstopdf`/`ghostscript` pass is needed; the original `Fig1.eps`/`Fig2.eps`
+are kept for reference.
+
 ## Layout
 
 | path | what it is |
