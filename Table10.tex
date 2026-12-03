@@ -1,0 +1,19 @@
+\begin{minipage}{\textwidth}
+\begin{center}
+\begin{framed}
+{\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\setlength{\arrayrulewidth}{0.4pt}
+\begin{tabular}{lccccccccc}
+ & \(m\) & 8 & 16 & 32 & 64 & 128 & 256 & 512 & 1024 \\
+\hline
+(a) \(\Delta u\) fixed (range grows) & -3.14 & -5.17 & -7.81 & -10.13 & -10.17 & -14.19 & -20.19 & -19.47 \\
+(b) range \(3\pi/b\) & -7.12 & -3.82 & -3.63 & -3.59 & -3.58 & -3.58 & -3.58 & -3.58 \\
+(c) range \(6\pi/b\) & -3.38 & -4.22 & -4.31 & -4.33 & -4.33 & -4.34 & -4.34 & -4.34 \\
+(d) \(\Delta x=x_{\max}/m\) & 1.27 & 1.27 & 1.87 & 2.48 & 3.08 & 3.59 & 3.91 & 3.70 \\
+\end{tabular}
+}
+\captionof{table}{Log relative error (natural log) of \(M_1\) for four FFT meshes, \(p=.0005\), \(\sigma=.5\). Because \(\Delta x\,\Delta u=2\pi/m\), raising \(m\) refines the mesh in \(u\) only if \(\Delta u\) (or \(\Delta x\)) is held fixed; if the range in \(u\) is pinned, \(\Delta x\) coarsens by exactly the amount \(\Delta u\) refines and the error is flat (rows (b) and (c)).  Row (d) ties \(\Delta x\) to the published truncation \(x_{\max}=10^8\), and that mesh does not converge at all: a plateau under mesh refinement is the signature of a mesh or normalisation bug -- as in the FFT columns of Tables \ref{table3} and \ref{table4} -- not of an unstable algorithm, and it is the pattern to rule out before one algorithm is called worse than another.} \label{table10}
+\end{framed}
+\end{center}
+\end{minipage}

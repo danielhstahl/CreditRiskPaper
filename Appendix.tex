@@ -1,0 +1,303 @@
+% Appendix A (model moments) and Appendix B (pseudo-code).
+% This file is part of the build: main.tex contains \appendix \include{Appendix}.
+% It supersedes the separately distributed Appendix.pdf.  Equation numbers are
+% assigned by LaTeX and every cross reference uses \eqref / \ref, so nothing
+% depends on the numbers printed in the published version.  Comments of the form
+%     % review fix #N
+% mark the items of the mathematical review that were corrected here.
+%
+% Notation: the fire-sale amount is \Lambda (printed \lambda in the published
+% appendix), because \lambda denotes the default intensity in section 2.3 of the
+% body.  Recall Y_T = \int_0^T Z_s ds, \mu_Y = E[Y_T], \sigma_Y^2 = V[Y_T].
+
+\section{Model Moments}
+\label{app:moments}
+For ease of notation, the moments of \(X\) are computed at time \(0\), so that
+\(X = X_T = \sum_j l_j \mathbf{1}\{\tau_j \leq T\}\).  Extension to times
+\(t < T\) is trivial.  All moments in this appendix are the moments of the
+Poissonised characteristic function \eqref{eq:cfapprox}; the difference with
+respect to the exact Cox model of section \ref{sec:assump} is of order
+\(p_j^2\), as explained in section \ref{sec:charfunc}.
+
+\subsection{Expected Value of \(Z_T\)}
+\label{app:a1}
+\(Z_t\) has dynamics \(dZ_t=\alpha(1-Z_t)dt+\sigma \sqrt{Z_t}dW_t\).  Integrating
+and taking expectations,
+\begin{equation}\label{eq:EZ}
+\mathbb{E}[Z_T] = Z_0 + \int_0 ^T \alpha\left(1-\mathbb{E}[Z_s]\right)ds .
+\end{equation}
+% review fix: the published equation (26) omitted the +Z_0 term; (27)-(28) were right.
+Letting \(g(t)=\mathbb{E}[Z_t]\), \(g(t)\) solves the following ordinary
+differential equation (ODE):
+\begin{equation}\label{eq:odeZ}
+\frac{dg}{dt} = \alpha - \alpha g, \qquad g(0) = Z_0 .
+\end{equation}
+This ODE has the following solution:
+\begin{equation}\label{eq:gT}
+g(T) = g(0)e^{-\alpha T} + 1 - e^{-\alpha T} = (Z_0-1)e^{-\alpha T} + 1 ,
+\end{equation}
+and \(g(T) \to 1\) as \(T \to \infty\).
+
+\subsection{Variance of \(Y_T\)}
+\label{app:a2}
+From \eqref{eq:gT}, \(\mathbb{E}[Z_s] = 1 + (Z_0-1)e^{-\alpha s}\), and solving
+\(dV[Z_t]/dt = \sigma^2 \mathbb{E}[Z_t] - 2\alpha V[Z_t]\) gives
+\begin{equation}\label{eq:VZ}
+V[Z_t] = \frac{\sigma^2 e^{-2\alpha t}}{2 \alpha}\left[e^{2\alpha t} - 1 + 2(Z_0-1)(e^{\alpha t} - 1)\right].
+\end{equation}
+Since \(\mathrm{Cov}(Z_s, Z_u) = e^{-\alpha(u-s)}V[Z_s]\) for \(s \leq u\),
+the variance of \(Y_t\) is the double integral
+\[ V[Y_t] = 2\int_0 ^t \int_0 ^u e^{-\alpha(u-s)}V[Z_s]\,ds\,du , \]
+and carrying out the integration,
+\begin{equation}\label{eq:varY}
+\resizebox{0.97\textwidth}{!}{$\displaystyle V[Y_t] = \frac{\sigma^2}{\alpha^3}\Big[\big(2\alpha t(1-Z_0) + 2\big)e^{-\alpha t} + \alpha t + Z_0 - \tfrac{5}{2} + \big(\tfrac{1}{2}-Z_0\big)e^{-2\alpha t}\Big]$.}
+\end{equation}
+% review note: equation (29) of the published appendix, due to Dufresne (2001),
+% is algebraically equivalent to \eqref{eq:varY}; it is printed in a form in
+% which the terms in Z_0^2 cancel against the trailing -E[Y_T]^2.  \eqref{eq:varY}
+% is the form implemented in scripts/credit_model.py, where it is checked against
+% a Monte Carlo simulation of the state process.
+For \(Z_0 = 1.1\), \(\alpha = .3\), \(\sigma = 1\) and \(t = 1\) this gives
+\(V[Y_1] = .29261\).  Write \(\sigma_Y^2 = V[Y_T]\) and
+\(\mu_Y = \mathbb{E}[Y_T]\) as computed in \eqref{eq:muY}.
+
+\subsection{Expected value without liquidity risk}
+\label{app:a3}
+The expected value of \(X_T\) is the following:
+\begin{align}\label{eq:EX}
+\mathbb{E}[X_T] &= \mathbb{E}\left[\mathbb{E}[X_T|\mathcal{F}_T]\right]\\
+&= \mathbb{E}\left[\sum_j p_j l_j Y_T\right]
+ = \mathbb{E}[Y_T]\sum_j p_j \mathbb{E}[l_j]\nonumber\\
+&= \mathbb{E}\left[\int_0 ^T Z_s ds\right]\sum_j p_j \mu_{l_j}
+ = \left(\int_0 ^T \mathbb{E}\left[Z_s\right] ds\right)\sum_j p_j \mu_{l_j} \nonumber
+\end{align}
+where \(\mathbb{E}[l_j] = \mu_{l_j}\); the step that replaces
+\(\mathbb{E}[l_j|\mathcal{F}_T]\) by \(\mu_{l_j}\) is hypothesis (H2).  The
+expected value of \(Z_t\) is \(Z_0e^{-\alpha t} + 1 - e^{-\alpha t}\);
+integrating it yields
+\begin{equation}\label{eq:muY}
+\mu_Y \equiv \mathbb{E}[Y_T] = \left(\frac{Z_0-1}{\alpha}\right)\left(1-e^{-\alpha T}\right) + T .
+\end{equation}
+Substituting this expression into \(\mathbb{E}[X_T]\),
+\begin{equation}\label{eq:EX2}
+\mathbb{E}[X_T] = \left(\left(\frac{Z_0-1}{\alpha}\right)\left(1-e^{-\alpha T}\right) + T \right)\sum_j p_j \mu_{l_j} = \mu_Y \sum_j p_j \mu_{l_j}.
+\end{equation}
+
+\subsection{Expected value with liquidity risk}
+\label{app:a4}
+Denote by \(X_L\) the random credit loss associated with liquidity risk, i.e.
+\(X_L = X_T + C_T\) with \(C_T\) as in section \ref{sec:liquidity}.  Then
+\begin{align}\label{eq:EXL}
+\mathbb{E}\left[X_L\right] &= \left.\frac{\partial}{i\,\partial u} \phi\left(u - iq(e^{u\Lambda i} - 1)\right)\right|_{u=0}\\
+&= \left.\frac{1}{i} \phi'\left(u - iq(e^{u\Lambda i} - 1)\right)\left(1 + q\Lambda e^{u\Lambda i}\right)\right|_{u=0}\nonumber\\
+&= \frac{\phi'(0)}{i} (1 + q\Lambda) = \mathbb{E}[X_T](1 + q\Lambda). \nonumber
+\end{align}
+
+\subsection{Variance without liquidity risk}
+\label{app:a5}
+The variance of \(X\) can be decomposed as follows:
+\begin{equation}\label{eq:vardecomp}
+V[X_T] = \mathbb{E}\left[V[X_T|\mathcal{F}_T]\right] + V\left[\mathbb{E}[X_T|\mathcal{F}_T]\right].
+\end{equation}
+\begin{equation}\label{eq:condvar}
+V[X_T|\mathcal{F}_T] = \left.-\frac{\partial^2}{\partial u^2} e^{\sum_j Y_T p_j (e^{uil_j} - 1)}\right|_{u=0} - \mathbb{E}[X_T|\mathcal{F}_T]^2 = -Y_T\sum_j p_j \phi''_{l_j}(0)
+\end{equation}
+Note that the variance of the sum of independent \emph{Bernoulli} random
+variables is \(\sum_j p_j(1-p_j)\mathbb{E}[l_j^2]\)-like rather than
+\(\sum_j p_j \phi''_{l_j}(0)\); due to the Poisson approximation, the conditional
+variance of \(X_T\) is \(-Y_T\sum_j p_j \phi''_{l_j}(0)\).  Substituting the
+conditional variance of \(X_T\),
+\begin{align}\label{eq:varX}
+V[X_T] &= V\left[Y_T\sum_j \mu_{l_j} p_j\right] - \mathbb{E}\left[Y_T\sum_j \phi''_{l_j}(0)p_j\right]\\
+&= V[Y_T]\left(\sum_j \mu_{l_j} p_j\right)^2 - \mu_Y\sum_j \phi''_{l_j}(0)p_j . \nonumber
+\end{align}
+Letting \(\sigma_Y^2\) denote \(V[Y_T]\), computed in section \ref{app:a2},
+\begin{equation}\label{eq:varX2}
+V[X_T] = \sigma_Y^2\left(\sum_j \mu_{l_j} p_j\right)^2 - \mu_Y\sum_j p_j\phi''_{l_j}(0).
+\end{equation}
+The first term is the systematic contribution and grows like \(n^2\), the second
+is the idiosyncratic contribution and grows like \(n\); this is the statement
+made in section \ref{sec:charfunc}.
+
+\subsection{Variance with liquidity risk}
+\label{app:a6}
+With the liquidity shift \(\Phi(u) = \phi\left(u - iq(e^{u\Lambda i} - 1)\right)\)
+of section \ref{sec:liquidity}, and \(s(u) = u - iq(e^{u\Lambda i}-1)\) so that
+\(s(0) = 0\), \(s'(0) = 1 + q\Lambda\) and \(s''(0) = iq\Lambda^2\),
+\begin{align}\label{eq:EXL2}
+\mathbb{E}\left[X_L^2\right] &= -\left.\frac{\partial^2 \Phi}{\partial u^2}\right|_{u=0}\\
+&= \left.-\phi''(s(u))\left(1 + q\Lambda e^{u\Lambda i}\right)^2 + \frac{1}{i^2}\,\phi'(s(u))\, iq\Lambda^2 e^{u\Lambda i}\right|_{u=0} \nonumber\\
+&= -\phi''(0)(1 + q\Lambda)^2 - i\phi'(0)q\Lambda^2 \nonumber\\
+&= \left(V[X_T] + \mathbb{E}[X_T]^2\right)(1 + q\Lambda)^2 + \mathbb{E}[X_T]q\Lambda^2 . \nonumber
+\end{align}
+% review fix: the published equation (46) read "+ i\phi'(0)q\lambda^2", which
+% equals -E[X_T]q\lambda^2 and contradicts the following line.
+Therefore
+\begin{align}\label{eq:varXL}
+V[X_L] &= \left(V[X_T] + \mathbb{E}[X_T]^2\right)(1 + q\Lambda)^2 + \mathbb{E}[X_T]q\Lambda^2 - \mathbb{E}[X_T]^2(1 + q\Lambda)^2 \nonumber\\
+&= V[X_T](1 + q\Lambda)^2 + \mathbb{E}[X_T]q\Lambda^2 .
+\end{align}
+\emph{Order of the approximation.} A direct calculation with the exact Bernoulli
+crisis, \(C_T = \Lambda\) with probability \(qX_T\) as in \eqref{eq:liquidity},
+gives instead
+\begin{equation}\label{eq:varXLexact}
+V[X_T + C_T] = V[X_T](1 + q\Lambda)^2 + \mathbb{E}[X_T]q\Lambda^2 - q^2\Lambda^2\mathbb{E}[X_T^2],
+\end{equation}
+so \eqref{eq:varXL} is only first order in \(q\).  This is consistent with the
+linearisation of the crisis probability discussed in section
+\ref{sec:liquidity}, but it is an approximation and not an identity.
+% review fix: the dropped O(q^2) term is now stated.
+
+\subsection{Covariance without liquidity risk}
+\label{app:a7}
+The piecewise covariance of assets and the covariance of each asset with the
+portfolio are important for the computation of risk contributions to the
+portfolio.  For a comprehensive overview of risk contributions, see Tasche and
+Acerbi (2007).
+
+\subsubsection{Piecewise covariance}
+For \(j \neq k\), the covariance of \(X_T^j\), \(X_T^k\) is the following:
+\begin{align}\label{eq:covjk}
+\mathrm{Cov}(X_T^j; X_T^k) &= \mathbb{E}[X_T^j X_T^k] - \mathbb{E}[X_T^j]\mathbb{E}[X_T^k]\\
+&= \mathbb{E}\left[\mathbb{E}[X_T^j X_T^k|\mathcal{F}_T]\right] - p_jp_k\mu_{l_j}\mu_{l_k}\mathbb{E}[Y_T]^2 \nonumber\\
+&= p_jp_k\mu_{l_j}\mu_{l_k}\mathbb{E}[Y_T^2] - p_jp_k\mu_{l_j}\mu_{l_k}\mathbb{E}[Y_T]^2 \nonumber\\
+&= p_jp_k\mu_{l_j}\mu_{l_k}\sigma_Y^2 . \nonumber
+\end{align}
+% review fix: the published equation (53) was printed without the restriction
+% j != k, but it is wrong on the diagonal and summing it over (j,k) does not
+% reproduce \eqref{eq:varX2}.
+On the diagonal the idiosyncratic term must be kept:
+\begin{equation}\label{eq:covjj}
+V[X_T^j] = \mathbb{E}\left[V[X_T^j|\mathcal{F}_T]\right] + V\left[\mathbb{E}[X_T^j|\mathcal{F}_T]\right] = -\mu_Y p_j\phi''_{l_j}(0) + p_j^2\mu_{l_j}^2\sigma_Y^2 .
+\end{equation}
+Both cases are collected in
+\begin{equation}\label{eq:covjkall}
+\resizebox{0.97\textwidth}{!}{$\displaystyle \mathrm{Cov}(X_T^j; X_T^k) = p_jp_k\mu_{l_j}\mu_{l_k}\sigma_Y^2 - \delta_{jk}\,\mu_Y p_j\phi''_{l_j}(0)$,}
+\end{equation}
+which now does reproduce the portfolio variance, as it must: summing over
+\(j\) and \(k\) gives \(V[X_T]\) as in \eqref{eq:varX2}.  A risk contribution
+allocation built on the off-diagonal formula alone does not sum to the total
+variance.
+
+\subsubsection{Covariance with the portfolio}
+The covariance of \(X_T\), \(X_T^k\) is the following:
+\begin{align}\label{eq:covk}
+\mathrm{Cov}(X_T; X_T^k) &= \mathbb{E}[X_T X_T^k] - \mathbb{E}[X_T]\mathbb{E}[X_T^k]\\
+&= \mathbb{E}\left[\mathbb{E}\left[X_T X_T^k|\mathcal{F}_T\right]\right] - p_k\mu_{l_k}\sum_j p_j \mu_{l_j}\mathbb{E}[Y_T]^2 \nonumber\\
+&= -\mathbb{E}[Y_T]p_k\phi''_{l_k}(0) + \mathbb{E}[Y_T^2]p_k^2\mu_{l_k}^2 \nonumber\\
+&\quad {}+ \mathbb{E}[Y_T^2]p_k\mu_{l_k}\sum_{j \neq k} p_j\mu_{l_j}
+   - p_k\mu_{l_k}\sum_j p_j\mu_{l_j}\mathbb{E}[Y_T]^2 \nonumber\\
+&= \sigma_Y^2 p_k\mu_{l_k}\sum_j p_j\mu_{l_j} - \mu_Y p_k\phi''_{l_k}(0). \nonumber
+\end{align}
+% review fix: the published equation (57) had -E[Y_T^2]p_k^2\phi''_{l_k}(0) in
+% place of the second term on the third line.  The term comes from (f'(0))^2 in
+% the second derivative of the single-name characteristic function and must be
+% +E[Y_T^2]p_k^2\mu_{l_k}^2; only then do the p_k^2\mu_{l_k}^2 terms cancel and
+% the last line follow.
+Note that \(\sum_k \mathrm{Cov}(X_T; X_T^k) = V[X_T]\), as it should; this is the
+same identity as \eqref{eq:covjkall} summed over the first index.
+
+\subsection{Covariance with liquidity risk}
+\label{app:a8}
+\subsubsection{Piecewise covariance}
+Write \(X_L^j\) for the contribution of name \(j\) to the total loss
+\(X_L = X_T + C_T\), with the crisis loss allocated in proportion to the
+expected loss of each name (the convention used in section \ref{app:a9}).  Then
+for \(j \neq k\),
+\begin{align}\label{eq:covjkL}
+\mathrm{Cov}(X_L^j; X_L^k) &= \mathbb{E}[X_L^j X_L^k] - \mathbb{E}[X_L^j]\mathbb{E}[X_L^k]\\
+&= p_jp_k\mu_{l_j}\mu_{l_k}(1 + q\Lambda)^2\mathbb{E}[Y_T^2] - p_jp_k\mu_{l_j}\mu_{l_k}(1 + q\Lambda)^2\mathbb{E}[Y_T]^2 \nonumber\\
+&= p_jp_k\mu_{l_j}\mu_{l_k}(1 + q\Lambda)^2\sigma_Y^2 , \nonumber
+\end{align}
+and, as in section \ref{app:a7}, the diagonal needs its own terms:
+\begin{equation}\label{eq:covjkLL}
+\mathrm{Cov}(X_L^j; X_L^k) = (1 + q\Lambda)^2\left(p_jp_k\mu_{l_j}\mu_{l_k}\sigma_Y^2 - \delta_{jk}\mu_Y p_j\phi''_{l_j}(0)\right) + \delta_{jk}\,\mu_Y q\Lambda^2 p_j\mu_{l_j}.
+\end{equation}
+% review fix: the published equation (62) had the same diagonal defect as
+% equation (53) and no liquidity term on the diagonal.
+Summing \eqref{eq:covjkLL} over \(j\) and \(k\) and using \eqref{eq:EX2} gives
+\((1+q\Lambda)^2V[X_T] + q\Lambda^2\mathbb{E}[X_T] = V[X_L]\), as required by
+\eqref{eq:varXL}.
+
+\subsubsection{Covariance with the portfolio}
+\label{app:a9}
+Recalling that \(\sum_k \mathrm{Cov}(X_L; X_T^k) = V[X_T](1+q\Lambda)^2 +
+\mathbb{E}[X_T]q\Lambda^2\), the covariance can be found by taking the
+``difference'' of the expression:
+\begin{equation}\label{eq:covLk}
+\mathrm{Cov}(X_L; X_T^k) = \left(\sigma_Y^2 p_k\mu_{l_k}\sum_j p_j\mu_{l_j} - \mu_Y p_k\phi''_{l_k}(0)\right)(1 + q\Lambda)^2 + \mu_Y p_k \mu_{l_k} q\Lambda^2 .
+\end{equation}
+% review fix: the published equation (63) omitted the factor \mu_Y in the last
+% term, so summing it over k reproduced V[X_L] only when E[Y_T] = 1.  With the
+% factor restored, summing \eqref{eq:covLk} over k gives
+% V[X_T](1+q\Lambda)^2 + q\Lambda^2 \mu_Y \sum_k p_k\mu_{l_k}
+% = V[X_T](1+q\Lambda)^2 + q\Lambda^2 E[X_T] = V[X_L].
+At the calibration used in the numerical section (\(T = 1\), \(Z_0 = 1.1\),
+\(\alpha = .3\)) the missing factor is \(\mu_Y = 1.0864\), an error of \(8.6\%\)
+in the liquidity part of every name's risk contribution.
+\\
+\\
+Two qualifications apply to \eqref{eq:covLk}.  First, it is a \emph{proportional
+allocation}: the ``difference'' step assumes that the crisis loss loads on each
+name in proportion to \(p_k\mu_{l_k}\), which is a modelling choice and not a
+consequence of section \ref{sec:liquidity}, where the crisis is a single common
+event.  Second, an allocation is only meaningful together with the consistency
+check that the contributions sum to \(V[X_L]\), which is exactly the identity
+that fails for the published form of the formula.
+
+\section{Pseudo-Code}
+\label{app:pseudo}
+Given a characteristic function \texttt{phi(u)} that returns the value of the
+characteristic function of the total loss at the \emph{complex} argument \(u\),
+and the variables \(m\) (cosine terms, i.e.\ nodes in \(u\)-space), \(h\) (nodes
+in \(x\)-space) and \(b\) (truncation of \(x\); see section
+\ref{sec:algorithms} for how to choose it), the following is the COS algorithm.
+The routine returns the density on the mesh, its distribution function and a
+quantile; the published version returned only the expected value, which is not
+the object the tables measure.
+\\
+\\
+\begin{framed}
+\begin{algorithmic}[1]
+\Require \(m\), \(h\), \(b\), a level \(\rho\) (for example \(.999\)), and optionally the liquidity parameters \(q\), \(\Lambda\)
+\Ensure arrays \(y[\,]\) (density) and \(F[\,]\) (distribution function) on the mesh \(x_i = i\,dx\), and the \(\rho\)-quantile
+\State \(du \gets \pi / b\) \Comment{cosine series on \([0,b]\)}
+\State \(dx \gets b / (h-1)\)
+\State \(cp \gets 2 / b\)
+\State array \(\mathbf{f}[0..m-1]\) \Comment{scaled characteristic function}
+\For{\(j = 0\) \textbf{to} \(m-1\)}
+  \State \(u \gets du \cdot j\)
+  \State \(\mathbf{f}[j] \gets cp \cdot \mathrm{Re}\!\left[\mathrm{phi}\!\left(u - i\,q\left(e^{i u \Lambda} - 1\right)\right)\right]\) \Comment{for \(q = 0\) the shift is the identity}
+\EndFor
+\State \(\mathbf{f}[0] \gets 0.5\,\mathbf{f}[0]\) \Comment{halve the constant term}
+\State array \(\mathbf{y}[0..h-1]\)
+\For{\(i = 0\) \textbf{to} \(h-1\)}
+  \State \(\mathbf{y}[i] \gets \sum_{j=0}^{m-1} \mathbf{f}[j]\cos(du \cdot j \cdot x_i)\) \Comment{a DCT-I: \(O(h\log h)\), not \(O(hm)\)}
+\EndFor
+\State array \(F[0..h-1]\); \quad \(F[0] \gets 0\)
+\For{\(i = 1\) \textbf{to} \(h-1\)}
+  \State \(F[i] \gets F[i-1] + dx \cdot \left(\mathbf{y}[i] + \mathbf{y}[i-1]\right)/2\) \Comment{cumulative trapezoid}
+\EndFor
+\State \textbf{normalise:} \(\mathbf{y} \gets \mathbf{y} / F[h-1]\), \quad \(F \gets F / F[h-1]\)
+\State \(\mathrm{VaR} \gets\) linear interpolation of \(F^{-1}(\rho)\) on the mesh \((x_i, F_i)\)
+\State \textbf{return} \(\mathbf{y}\), \(F\), \(\mathrm{VaR}\)
+\end{algorithmic}
+\end{framed}
+% review fix: the published listing (i) misspelled "Output"; (ii) used an
+% undefined k in dx = xmax/(k-1) although the inputs are m, h, xmax; (iii)
+% printed "P i" for \pi; (iv) returned only the mean, with a trapezoid end
+% correction that used xmax instead of (h-1)dx; and (v) said "if phi returns a
+% complex number, use Re(phi)", which hides the fact that with liquidity risk
+% the ARGUMENT must be continued off the real axis, as on line 7.
+\hfill\par
+\vspace{\baselineskip}
+The moments reported in the tables are obtained from the returned density by the
+same trapezoidal rule, \(\hat M_r = \sum_i{''}\, x_i^r \mathbf{y}[i]\,dx\) (halving
+the two end points).  The mass \(\sum_i \mathbf{y}[i]\,dx\) \emph{before}
+normalisation should be reported alongside it: under the Poissonised
+characteristic function the loss is unbounded, so a truncation \(b\) that is too
+small shows up as a mass below one rather than as a visibly bad moment
+estimate.  The equivalent FFT routine must respect
+\(\Delta x \, \Delta u = 2 \pi / m\); section \ref{sec:results} explains why
+holding one of the two fixed while raising \(m\) is the difference between
+convergence and a plateau.

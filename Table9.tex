@@ -1,0 +1,22 @@
+\begin{minipage}{\textwidth}
+\begin{center}
+\begin{framed}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{c|ccc|ccc}
+ & \multicolumn{3}{c|}{COS} & \multicolumn{3}{c}{FFT} \\
+\(m\) & dens. & CDF & VaR & dens. & CDF & VaR \\
+\hline
+\(8\) & 1.30e-01 & 2.54e-02 & 5.69e-01 & 3.73e-01 & 6.81e-02 & 2.65e-01 \\
+\(16\) & 4.56e-03 & 4.65e-04 & 2.02e-03 & 9.22e-02 & 5.07e-02 & 2.23e-01 \\
+\(32\) & 1.28e-05 & 5.09e-06 & 9.74e-06 & 2.04e-03 & 1.98e-02 & 1.75e-02 \\
+\(64\) & 7.67e-09 & 4.69e-06 & 4.30e-06 & 6.86e-06 & 4.82e-03 & 8.89e-03 \\
+\(128\) & 1.38e-12 & 4.69e-06 & 4.30e-06 & 7.16e-09 & 1.20e-03 & 2.61e-03 \\
+\(256\) & 2.16e-16 & 4.69e-06 & 4.30e-06 & 1.89e-10 & 3.01e-04 & 6.45e-04 \\
+\(512\) & 2.16e-16 & 4.69e-06 & 4.30e-06 & 1.89e-10 & 7.52e-05 & 1.48e-04 \\
+\(1024\) & 2.16e-16 & 4.69e-06 & 4.30e-06 & 1.89e-10 & 1.88e-05 & 4.28e-05 \\
+\end{tabular}
+\captionof{table}{Relative error of the density (sup norm, divided by the peak of the density), of the distribution function (sup norm) and of the \(99.9\%\)-quantile, \(p=.03\), \(\sigma=.5\), \(b=E[X]+10\sqrt{V[X]}\), \(h=1024\). Reference solution: COS with \(m=4096\), \(h=16385\), \(\mathrm{VaR}_{99.9\%}=6.395\times 10^{6}\). The first two moments of Table \ref{table7} cannot detect tail errors: at \(m=8\) the mean is accurate to \(e^{-7.6}\) while the 99.9\% quantile is wrong by \(57\%\). The floor of about \(5\times10^{-6}\) in the CDF and VaR columns is the trapezoid resolution of the \(h=1025\) output mesh, not an algorithmic error.} \label{table9}
+\end{framed}
+\end{center}
+\end{minipage}
